@@ -54,34 +54,43 @@ footer{text-align:center;padding:22px;background:#fffaf4;color:var(--muted);font
 <section class="content contact" id="contact"><div class="eyebrow">We'd love to bake for you</div><h2>Let's make it a little sweeter.</h2><p>For orders and enquiries, reach us directly. 100% eggless · Premium ingredients · Delivery available.</p>
 <div class="links"><a href="https://wa.me/917041248288">WhatsApp: +91 7041248288</a><a href="https://wa.me/918347498981">WhatsApp: +91 8347498981</a><a href="https://www.instagram.com/homemadee_happiness?igsh=azhjaHl0dW1xd2s1&utm_source=qr">Instagram: @homemadee_happiness</a></div></section>
 <footer>© Homemade Happiness by Neelam · Crafted with love & elegance</footer>
+<style>
+/* WhatsApp recipient chooser */
+.wa-chooser{display:none;position:fixed;inset:0;z-index:9999;background:rgba(35,22,15,.58);align-items:center;justify-content:center;padding:20px}
+.wa-chooser.show{display:flex}.wa-dialog{width:min(100%,420px);background:#fffaf4;border:1px solid #e8d6c3;border-radius:20px;padding:26px;box-shadow:0 20px 60px #24170f40;text-align:center;color:#4a2c1e}
+.wa-dialog h3{font-family:Georgia,serif;font-size:25px;margin:0 0 8px}.wa-dialog p{font:14px/1.5 Arial,sans-serif;color:#806b5c;margin:0 0 20px}
+.wa-choice{display:block;width:100%;border:0;border-radius:12px;padding:15px 16px;margin:10px 0;background:#247b4b;color:white;font:600 15px Arial,sans-serif;cursor:pointer;text-align:left}
+.wa-choice span{display:block;font-weight:400;font-size:13px;opacity:.9;margin-top:4px}.wa-choice.alt{background:#fff;border:1px solid #247b4b;color:#246b43}
+.wa-cancel{border:0;background:transparent;color:#806b5c;padding:10px 18px;font:14px Arial,sans-serif;cursor:pointer}
+</style>
+<div class="wa-chooser" id="waChooser" role="dialog" aria-modal="true" aria-labelledby="waTitle">
+ <div class="wa-dialog"><h3 id="waTitle">Where would you like to send your order?</h3><p>Choose the WhatsApp contact you'd like to receive your order details.</p>
+  <button type="button" class="wa-choice" data-number="917041248288">WhatsApp Contact 1<span>+91 70412 48288</span></button>
+  <button type="button" class="wa-choice alt" data-number="918347498981">WhatsApp Contact 2<span>+91 83474 98981</span></button>
+  <button type="button" class="wa-cancel" id="waCancel">Cancel</button>
+ </div>
+</div>
 <script>
-document.getElementById('orderForm').addEventListener('submit',function(e){
- e.preventDefault();
- const f=new FormData(this);
- const customer=(f.get('customer')||'').trim();
- const phone=(f.get('phone')||'').trim();
- const product=(f.get('product')||'').trim();
- const quantity=(f.get('quantity')||'').trim() || 'Not specified';
- const rawDate=(f.get('date')||'').trim();
- const preferredDate=rawDate ? new Date(rawDate+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : 'Not specified';
- const details=(f.get('message')||'').trim() || 'Not specified';
- const message=[
-  'Hello Homemade Happiness by Neelam! 🌸',
-  '',
-  'I would like to enquire about placing an order.',
-  '',
-  '*ORDER DETAILS*',
-  '*Name:* '+customer,
-  '*Contact:* '+phone,
-  '*Product:* '+product,
-  '*Quantity / Size:* '+quantity,
-  '*Preferred Date:* '+preferredDate,
-  '*Flavour / Design / Notes:* '+details,
-  '',
-  'Please share the final price and confirm availability.',
-  'Thank you! 💛'
- ].join('\n');
- const url='https://wa.me/917041248288?text='+encodeURIComponent(message);
- window.open(url,'_blank','noopener');
-});
+(function(){
+ const form=document.getElementById('orderForm');
+ const chooser=document.getElementById('waChooser');
+ let orderMessage='';
+ form.addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!form.reportValidity()) return;
+  const f=new FormData(form);
+  const lines=['Hello Homemade Happiness by Neelam! I would like to enquire about an order.','Name: '+f.get('customer'),'Contact: '+f.get('phone'),'Product: '+f.get('product'),'Quantity / size: '+(f.get('quantity')||'Not specified'),'Preferred date: '+(f.get('date')||'Not specified'),'Details: '+(f.get('message')||'None'),'Please confirm price and availability.'];
+  orderMessage=lines.join('\n');
+  chooser.classList.add('show');
+ });
+ chooser.querySelectorAll('[data-number]').forEach(function(button){
+  button.addEventListener('click',function(){
+   const number=button.getAttribute('data-number');
+   const url='https://wa.me/'+number+'?text='+encodeURIComponent(orderMessage);
+   window.location.href=url;
+  });
+ });
+ document.getElementById('waCancel').addEventListener('click',function(){chooser.classList.remove('show');});
+ chooser.addEventListener('click',function(e){if(e.target===chooser) chooser.classList.remove('show');});
+})();
 </script></body></html>
